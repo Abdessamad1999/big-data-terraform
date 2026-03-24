@@ -2,6 +2,14 @@
 # modules/network/main.tf
 # Crée le réseau Docker partagé par tous les conteneurs
 # ─────────────────────────────────────────────────────────────
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.0"
+    }
+  }
+}
 
 resource "docker_network" "bigdata" {
   name   = var.network_name

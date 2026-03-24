@@ -2,6 +2,14 @@
 # modules/spark/main.tf
 # Déploie : 1 Spark Master + N Workers
 # ─────────────────────────────────────────────────────────────
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.0"
+    }
+  }
+}
 
 locals {
   master_name = "${var.prefix}-spark-master"

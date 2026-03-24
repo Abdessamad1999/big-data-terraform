@@ -2,6 +2,14 @@
 # modules/hdfs/main.tf
 # Déploie : 1 NameNode + N DataNodes
 # ─────────────────────────────────────────────────────────────
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.0"
+    }
+  }
+}
 
 locals {
   namenode_name = "${var.prefix}-namenode"
