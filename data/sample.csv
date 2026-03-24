@@ -1,0 +1,21 @@
+id,ville,region,population,superficie_km2,description
+1,Casablanca,Grand Casablanca,3752000,386,Principale metropole economique du Maroc et centre financier majeur
+2,Rabat,Rabat-Sale-Kenitra,577827,117,Capitale administrative et politique du Royaume du Maroc
+3,Fes,Fes-Meknes,1112072,320,Ville imperiale et capitale culturelle avec une medina UNESCO
+4,Marrakech,Marrakech-Safi,928850,230,Ville touristique majeure connue comme la ville rouge
+5,Agadir,Souss-Massa,421844,2460,Principal port de peche et destination balneaire importante
+6,Tanger,Tanger-Tetouan-Al Hoceima,947952,138,Ville portuaire strategique au carrefour de l Europe et Afrique
+7,Meknes,Fes-Meknes,632079,160,Ancienne capitale imperiale entouree de remparts historiques
+8,Oujda,Oriental,494252,180,Capitale de la region orientale proche de la frontiere algerienne
+9,Kenitra,Rabat-Sale-Kenitra,431282,200,Port atlantique et centre industriel en pleine expansion
+10,Tetouan,Tanger-Tetouan-Al Hoceima,380787,102,Ville historique avec une medina classee patrimoine UNESCO
+11,Safi,Marrakech-Safi,308508,150,Port atlantique majeur et centre de l industrie phosphatiere
+12,El Jadida,Casablanca-Settat,194934,150,Ville cotiere avec une cite portugaise classee UNESCO
+13,Beni Mellal,Beni Mellal-Khenifra,192676,68,Centre agricole important au pied du Haut Atlas
+14,Nador,Oriental,161726,120,Port mediterraneen et ville industrielle de la region orientale
+15,Settat,Casablanca-Settat,142250,180,Ville agricole et industrielle au coeur du Maroc
+16,Khouribga,Beni Mellal-Khenifra,196196,100,Capital mondial des phosphates et centre minier strategique
+17,Taza,Fes-Meknes,148456,230,Ville de montagne au col entre le Rif et le Moyen Atlas
+18,Khemisset,Rabat-Sale-Kenitra,131542,90,Ville rurale en croissance rapide pres de la capitale
+19,Berrechid,Casablanca-Settat,153866,120,Ville industrielle majeure dans la region de Casablanca
+20,Ksar El Kebir,Tanger-Tetouan-Al Hoceima,136366,78,Ville agricole importante dans la plaine du Loukkos

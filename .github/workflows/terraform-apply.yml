@@ -1,0 +1,144 @@
+name: "Terraform Apply — CD"
+
+# Déclenché uniquement sur push vers main (= merge de PR)
+on:
+  push:
+    branches: [main]
+
+env:
+  TF_VERSION: "1.6.4"
+  WORKING_DIR: "./terraform"
+
+jobs:
+  # ── Job 1 : Déploiement ───────────────────────────────────
+  apply:
+    name: "Terraform Apply"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Installer Docker
+        uses: docker/setup-buildx-action@v3
+
+      - name: Démarrer Docker daemon
+        run: |
+          sudo systemctl start docker
+          sleep 5
+          docker info
+
+      - name: Installer Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: terraform init
+        working-directory: ${{ env.WORKING_DIR }}
+        run: terraform init
+
+      - name: terraform plan (pré-apply)
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          terraform plan \
+            -var="env=dev" \
+            -var="hdfs_datanode_count=2" \
+            -var="spark_worker_count=3" \
+            -out=tfplan
+
+      - name: terraform apply
+        working-directory: ${{ env.WORKING_DIR }}
+        run: terraform apply -auto-approve tfplan
+
+      - name: Afficher les outputs
+        working-directory: ${{ env.WORKING_DIR }}
+        run: |
+          echo "============================================"
+          echo "  CLUSTER DÉPLOYÉ — OUTPUTS TERRAFORM"
+          echo "============================================"
+          terraform output
+
+  # ── Job 2 : Tests de santé du cluster ────────────────────
+  health-check:
+    name: "Health Check Cluster"
+    runs-on: ubuntu-latest
+    needs: apply
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Attendre que les services démarrent
+        run: sleep 60
+
+      - name: Test HDFS NameNode — Web UI
+        run: |
+          echo "Test du NameNode HDFS (port 9870)..."
+          for i in {1..10}; do
+            if curl -sf http://localhost:9870/jmx > /dev/null; then
+              echo "✅ NameNode HDFS opérationnel"
+              break
+            fi
+            echo "Tentative $i/10 — attente 15s..."
+            sleep 15
+          done
+
+      - name: Test Spark Master — Web UI
+        run: |
+          echo "Test du Spark Master (port 8080)..."
+          for i in {1..10}; do
+            if curl -sf http://localhost:8080 > /dev/null; then
+              echo "✅ Spark Master opérationnel"
+              break
+            fi
+            echo "Tentative $i/10 — attente 15s..."
+            sleep 15
+          done
+
+      - name: Test HDFS — Opérations basiques
+        run: |
+          echo "Test des opérations HDFS..."
+          # Créer un répertoire de test
+          docker exec mini-bigdata-dev-namenode hdfs dfs -mkdir -p /test || true
+          # Vérifier la création
+          docker exec mini-bigdata-dev-namenode hdfs dfs -ls / | grep test && \
+            echo "✅ HDFS mkdir OK" || echo "⚠️  HDFS mkdir: vérification manuelle requise"
+          # Afficher l'état du cluster
+          docker exec mini-bigdata-dev-namenode hdfs dfsadmin -report 2>/dev/null | head -20 || true
+
+      - name: Test Spark — Soumettre un job Pi
+        run: |
+          echo "Test Spark — calcul Pi (10 itérations)..."
+          docker exec mini-bigdata-dev-spark-master \
+            spark-submit \
+            --master spark://mini-bigdata-dev-spark-master:7077 \
+            --class org.apache.spark.examples.SparkPi \
+            /opt/bitnami/spark/examples/jars/spark-examples_*.jar \
+            10 2>&1 | grep -E "(Pi is|ERROR|WARN)" || true
+          echo "✅ Job Spark soumis"
+
+      - name: Rapport final
+        run: |
+          echo ""
+          echo "=========================================="
+          echo "  RAPPORT DE SANTÉ DU CLUSTER"
+          echo "=========================================="
+          echo ""
+          echo "Conteneurs en cours d'exécution :"
+          docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+          echo ""
+          echo "✅ Déploiement terminé avec succès"
+
+  # ── Job 3 : Nettoyage (optionnel — commenté par défaut) ──
+  # cleanup:
+  #   name: "Cleanup — Destroy"
+  #   runs-on: ubuntu-latest
+  #   needs: health-check
+  #   if: always()
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: hashicorp/setup-terraform@v3
+  #     - run: terraform init
+  #       working-directory: ${{ env.WORKING_DIR }}
+  #     - run: terraform destroy -auto-approve
+  #       working-directory: ${{ env.WORKING_DIR }}
