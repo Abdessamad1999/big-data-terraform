@@ -147,4 +147,4 @@ docker exec -it mini-bigdata-dev-spark-master bash
 ```
 
 ---
-**OFPPT — Filière Big Data | Module DevOps & IaC**
+**OFPPT — Filière Big Data | Module Automatisation des tâches de déploiement**
